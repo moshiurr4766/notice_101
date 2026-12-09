@@ -392,7 +392,13 @@ class _LanguageToggleButton extends StatelessWidget {
   }
 }
 
-enum _DebugAction { failNextLoad, failNextSave, toggleEmpty, resetLocal }
+enum _DebugAction {
+  failNextLoad,
+  simulateLoadError,
+  failNextSave,
+  toggleEmpty,
+  resetLocal,
+}
 
 class _DebugMenuButton extends ConsumerWidget {
   const _DebugMenuButton({required this.onDebugAction});
@@ -416,6 +422,9 @@ class _DebugMenuButton extends ConsumerWidget {
           case _DebugAction.failNextLoad:
             flags.failNextLoadOnce = true;
             onDebugAction('debugArmedLoad'.tr());
+          case _DebugAction.simulateLoadError:
+            flags.failNextLoadOnce = true;
+            await ref.read(noticesControllerProvider.notifier).retryLoad();
           case _DebugAction.failNextSave:
             flags.failNextSaveOnce = true;
             onDebugAction('debugArmedSave'.tr());
@@ -437,6 +446,10 @@ class _DebugMenuButton extends ConsumerWidget {
         PopupMenuItem<_DebugAction>(
           value: _DebugAction.failNextLoad,
           child: Text('debugFailNextLoad'.tr()),
+        ),
+        PopupMenuItem<_DebugAction>(
+          value: _DebugAction.simulateLoadError,
+          child: Text('debugSimulateLoadError'.tr()),
         ),
         PopupMenuItem<_DebugAction>(
           value: _DebugAction.failNextSave,

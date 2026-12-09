@@ -44,6 +44,7 @@
   "undo": "পূর্বাবস্থায়",
   "debugMenuTooltip": "ডিবাগ অপশন",
   "debugFailNextLoad": "পরবর্তী লোড একবার ব্যর্থ করুন",
+  "debugSimulateLoadError": "লোড ত্রুটি স্ক্রিন দেখুন",
   "debugFailNextSave": "পরবর্তী সেভ একবার ব্যর্থ করুন",
   "debugToggleEmpty": "খালি মক তালিকা",
   "debugResetLocal": "লোকাল পঠিত অবস্থা রিসেট করুন",

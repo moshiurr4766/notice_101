@@ -44,6 +44,7 @@
   "undo": "UNDO",
   "debugMenuTooltip": "Debug options",
   "debugFailNextLoad": "Fail next load once",
+  "debugSimulateLoadError": "Simulate load error screen",
   "debugFailNextSave": "Fail next save once",
   "debugToggleEmpty": "Empty mock list",
   "debugResetLocal": "Reset local read state",

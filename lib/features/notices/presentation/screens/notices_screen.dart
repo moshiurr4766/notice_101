@@ -269,102 +269,114 @@ class _NoticesHeader extends ConsumerWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.lg,
-        AppSpacing.md,
         AppSpacing.sm,
-        AppSpacing.sm,
+        AppSpacing.xs,
+        AppSpacing.xs,
       ),
-      child: SizedBox(
-        width: double.infinity,
-        child: Wrap(
-          alignment: WrapAlignment.spaceBetween,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: AppSpacing.sm,
-          runSpacing: AppSpacing.xs,
-          children: <Widget>[
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                Semantics(
-                  image: true,
-                  label: 'logoSemantic'.tr(),
-                  child: Image.asset(
-                    AppConfig.logoAssetPath,
-                    width: AppSpacing.xl + AppSpacing.xs,
-                    height: AppSpacing.xl + AppSpacing.xs,
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.sm),
-                Flexible(
-                  child: Text(
-                    'noticesTitle'.tr(),
-                    overflow: TextOverflow.ellipsis,
-                    style: textTheme.headlineSmall?.copyWith(
-                      color: tokens.unreadTitleColor,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                if (showControls && unreadCount > 0) ...<Widget>[
-                  const SizedBox(width: AppSpacing.sm),
-                  Semantics(
-                    label: 'unreadCountSemantic'.tr(
-                      namedArgs: <String, String>{'count': formattedCount},
-                    ),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                        vertical: AppSpacing.xxs,
-                      ),
-                      decoration: BoxDecoration(
-                        color: tokens.unreadCountBg,
-                        borderRadius: BorderRadius.circular(AppRadii.pill),
-                      ),
-                      child: Text(
-                        formattedCount,
-                        style: textTheme.labelMedium?.copyWith(
-                          color: tokens.unreadCountFg,
-                          fontWeight: FontWeight.w700,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          return FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(minWidth: constraints.maxWidth),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: <Widget>[
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      Semantics(
+                        image: true,
+                        label: 'logoSemantic'.tr(),
+                        child: Image.asset(
+                          AppConfig.logoAssetPath,
+                          width: AppSpacing.xl + AppSpacing.xxs,
+                          height: AppSpacing.xl + AppSpacing.xxs,
                         ),
                       ),
-                    ),
+                      const SizedBox(width: AppSpacing.sm),
+                      Text(
+                        'noticesTitle'.tr(),
+                        maxLines: 1,
+                        style: textTheme.headlineSmall?.copyWith(
+                          color: tokens.unreadTitleColor,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      if (showControls && unreadCount > 0) ...<Widget>[
+                        const SizedBox(width: AppSpacing.sm),
+                        Semantics(
+                          label: 'unreadCountSemantic'.tr(
+                            namedArgs: <String, String>{
+                              'count': formattedCount,
+                            },
+                          ),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.xxs,
+                            ),
+                            decoration: BoxDecoration(
+                              color: tokens.unreadCountBg,
+                              borderRadius: BorderRadius.circular(
+                                AppRadii.pill,
+                              ),
+                            ),
+                            child: Text(
+                              formattedCount,
+                              style: textTheme.labelMedium?.copyWith(
+                                color: tokens.unreadCountFg,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      const SizedBox(width: AppSpacing.sm),
+                      if (showControls)
+                        TextButton(
+                          onPressed: canMarkAll ? onMarkAllRead : null,
+                          style: TextButton.styleFrom(
+                            minimumSize: const Size(
+                              AppSpacing.minTapTarget,
+                              AppSpacing.minTapTarget,
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                            ),
+                            foregroundColor: Theme.of(context)
+                                .colorScheme
+                                .primary,
+                            disabledForegroundColor: tokens.mutedMetaColor,
+                          ),
+                          child: Text(
+                            'markAllRead'.tr(),
+                            maxLines: 1,
+                            style: textTheme.labelLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: canMarkAll
+                                  ? Theme.of(context).colorScheme.primary
+                                  : tokens.mutedMetaColor,
+                            ),
+                          ),
+                        ),
+                      _LanguageToggleButton(onTap: onToggleLanguage),
+                      if (kDebugMode)
+                        _DebugMenuButton(onDebugAction: onDebugAction),
+                    ],
                   ),
                 ],
-              ],
+              ),
             ),
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: AppSpacing.xxs,
-              children: <Widget>[
-                if (showControls)
-                  TextButton(
-                    onPressed: canMarkAll ? onMarkAllRead : null,
-                    style: TextButton.styleFrom(
-                      minimumSize: const Size(
-                        AppSpacing.minTapTarget,
-                        AppSpacing.minTapTarget,
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSpacing.sm,
-                      ),
-                      foregroundColor: Theme.of(context).colorScheme.primary,
-                      disabledForegroundColor: tokens.mutedMetaColor,
-                    ),
-                    child: Text(
-                      'markAllRead'.tr(),
-                      style: textTheme.labelLarge?.copyWith(
-                        fontWeight: FontWeight.w600,
-                        color: canMarkAll
-                            ? Theme.of(context).colorScheme.primary
-                            : tokens.mutedMetaColor,
-                      ),
-                    ),
-                  ),
-                _LanguageToggleButton(onTap: onToggleLanguage),
-                if (kDebugMode) _DebugMenuButton(onDebugAction: onDebugAction),
-              ],
-            ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

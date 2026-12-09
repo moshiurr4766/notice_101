@@ -117,6 +117,13 @@ void main() {
       expect(find.text('Notices'), findsOneWidget);
       expect(find.text('Exam routine published'), findsOneWidget);
 
+      // Verify title and header actions render on the same single horizontal row.
+      final titleCenterY = tester.getCenter(find.text('Notices')).dy;
+      final markAllCenterY = tester.getCenter(find.text('Mark all read')).dy;
+      final langCenterY = tester.getCenter(find.text('বাংলা')).dy;
+      expect((titleCenterY - markAllCenterY).abs(), lessThan(8.0));
+      expect((titleCenterY - langCenterY).abs(), lessThan(8.0));
+
       // Switch EN -> বাংলা and verify PopupMenuButton + Bangla UI do not throw.
       await tester.tap(find.text('বাংলা'));
       await tester.pumpAndSettle();

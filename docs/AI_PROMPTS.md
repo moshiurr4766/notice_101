@@ -40,3 +40,12 @@ This file records every prompt provided during the development of **Notice 101**
 - Generated a crisp `#0891B2` / `#E6F6FA` / `#F59E0B` brand logo (`assets/images/logo.png`), Android launcher icons (`mipmap-mdpi` through `mipmap-xxxhdpi`), web icons, and light/dark native Android launch backgrounds (`android/app/src/main/res/drawable*/launch_background.xml`).
 - Added the logo badge to `_NoticesHeader` and created `SplashGate` (`lib/core/widgets/splash_gate.dart`) wired into `Notice101App` with localized title/tagline and smooth fade transition into `NoticesScreen`, plus a widget test verifying the splash-to-board transition.
 - Audited every requirement and wireframe in `Assessment Brief.pdf` against the codebase and verified `dart format`, `flutter analyze`, and all `10/10` unit & widget tests.
+
+---
+
+## Prompt 5
+**Prompt:**
+> in one row (header controls wrapping onto a second line on phone).
+
+**Outcome:**
+- Refactored `_NoticesHeader` in `lib/features/notices/presentation/screens/notices_screen.dart` to a single `Row` with `Expanded` + `FittedBox(fit: BoxFit.scaleDown)` on the brand/title/badge group and actions group so `[Logo] Notices [Count]` and `[Mark all read] [বাংলা] [Debug]` stay on one clean horizontal row without overflowing on narrow phones or large text.

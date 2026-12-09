@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/config/app_config.dart';
 import '../../../../core/l10n/relative_time.dart';
 import '../../../../core/theme/app_theme.dart';
 import '../../domain/providers/notices_repository_provider.dart';
@@ -283,6 +284,16 @@ class _NoticesHeader extends ConsumerWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
+                Semantics(
+                  image: true,
+                  label: 'logoSemantic'.tr(),
+                  child: Image.asset(
+                    AppConfig.logoAssetPath,
+                    width: AppSpacing.xl + AppSpacing.xs,
+                    height: AppSpacing.xl + AppSpacing.xs,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
                 Flexible(
                   child: Text(
                     'noticesTitle'.tr(),

@@ -1,5 +1,7 @@
 {
   "appTitle": "Notice 101",
+  "splashTagline": "School notices, calm and clear",
+  "logoSemantic": "Notice 101 logo",
   "noticesTitle": "Notices",
   "markAllRead": "Mark all read",
   "unreadCountSemantic": "{count} unread notices",

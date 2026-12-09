@@ -37,6 +37,7 @@ Future<Widget> _buildTestApp({
   required DebugFailureFlags debugFlags,
   Duration loadDelay = Duration.zero,
   Duration saveDelay = Duration.zero,
+  Duration splashDuration = Duration.zero,
   ThemeData? themeOverride,
 }) async {
   SharedPreferences.setMockInitialValues(<String, Object>{});
@@ -71,7 +72,7 @@ Future<Widget> _buildTestApp({
         noticesRepositoryProvider.overrideWithValue(repository),
       ],
       child: themeOverride == null
-          ? const Notice101App()
+          ? Notice101App(splashDuration: splashDuration)
           : Builder(
               builder: (context) => MaterialApp(
                 theme: themeOverride,
@@ -217,4 +218,28 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('splash screen displays logo and transitions to notices board', (
+    WidgetTester tester,
+  ) async {
+    final debugFlags = DebugFailureFlags();
+    final app = await _buildTestApp(
+      debugFlags: debugFlags,
+      splashDuration: const Duration(milliseconds: 120),
+    );
+
+    await tester.pumpWidget(app);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 20));
+
+    expect(find.text('Notice 101'), findsOneWidget);
+    expect(find.text('School notices, calm and clear'), findsOneWidget);
+    expect(find.bySemanticsLabel('Notice 101 logo'), findsWidgets);
+
+    await tester.pump(const Duration(milliseconds: 150));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Notices'), findsOneWidget);
+    expect(find.text('Exam routine published'), findsOneWidget);
+  });
 }

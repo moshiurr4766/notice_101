@@ -10,6 +10,12 @@ abstract final class AppConfig {
   /// so the Empty state ("No notices yet") can be verified without editing API code.
   static const bool mockReturnEmptyList = false;
 
+  /// Bundled brand logo asset path.
+  static const String logoAssetPath = 'assets/images/logo.png';
+
+  /// Duration to display the branded splash screen before entering the board.
+  static const Duration splashDuration = Duration(milliseconds: 1400);
+
   /// Bundled mock JSON dataset path.
   static const String noticesAssetPath = 'assets/mock/notices.json';
 

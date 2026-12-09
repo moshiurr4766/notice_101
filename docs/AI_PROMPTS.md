@@ -29,3 +29,14 @@ This file records every prompt provided during the development of **Notice 101**
 - Fixed a Riverpod 3.x state bug caught by full-flow widget testing: `NoticesScreen` previously guarded `isLoading`/`hasError` with `viewState == null`, which masked loading skeletons and `NoticesErrorView` on `retryLoad()` because Riverpod 3 retains the prior `value` inside `AsyncLoading`/`AsyncError`.
 - Made `_NoticesHeader` responsive with `Wrap` so narrow screens (`320dp`) and `1.4x` large text in Bangla never overflow, kept expanded items visible in the `Unread` filter until collapsed, guarded `Dismissible` while in-flight, and safely handled trailing slashes in attachment chip URLs.
 - Expanded `test/widget_test.dart` to cover the full EN/BN flow, all states, and narrow dark mode at `1.4x` text scale (`9/9` tests passing, `flutter analyze` clean).
+
+---
+
+## Prompt 3 & 4
+**Prompt:**
+> Create logo, add logo, then add splash screen; analyze `Assessment Brief.pdf` and verify whether every requirement in the brief is complete.
+
+**Outcome:**
+- Generated a crisp `#0891B2` / `#E6F6FA` / `#F59E0B` brand logo (`assets/images/logo.png`), Android launcher icons (`mipmap-mdpi` through `mipmap-xxxhdpi`), web icons, and light/dark native Android launch backgrounds (`android/app/src/main/res/drawable*/launch_background.xml`).
+- Added the logo badge to `_NoticesHeader` and created `SplashGate` (`lib/core/widgets/splash_gate.dart`) wired into `Notice101App` with localized title/tagline and smooth fade transition into `NoticesScreen`, plus a widget test verifying the splash-to-board transition.
+- Audited every requirement and wireframe in `Assessment Brief.pdf` against the codebase and verified `dart format`, `flutter analyze`, and all `10/10` unit & widget tests.

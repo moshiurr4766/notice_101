@@ -11,6 +11,7 @@ import 'core/config/app_config.dart';
 import 'core/debug/debug_flags.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/widgets/splash_gate.dart';
 import 'features/notices/data/local/read_state_store.dart';
 import 'features/notices/data/mock/notices_mock_adapter.dart';
 import 'features/notices/data/repositories/notices_repository_impl.dart';
@@ -51,7 +52,12 @@ Future<void> main() async {
 
 /// Root widget configuring [GoRouter], light/dark themes, and localization.
 class Notice101App extends StatefulWidget {
-  const Notice101App({super.key});
+  const Notice101App({
+    super.key,
+    this.splashDuration = AppConfig.splashDuration,
+  });
+
+  final Duration splashDuration;
 
   @override
   State<Notice101App> createState() => _Notice101AppState();
@@ -59,7 +65,10 @@ class Notice101App extends StatefulWidget {
 
 class _Notice101AppState extends State<Notice101App> {
   late final GoRouter _router = createAppRouter(
-    homeBuilder: (_) => const NoticesScreen(),
+    homeBuilder: (_) => SplashGate(
+      duration: widget.splashDuration,
+      child: const NoticesScreen(),
+    ),
   );
 
   @override

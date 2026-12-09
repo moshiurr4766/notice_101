@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/config/app_config.dart';
@@ -19,6 +20,7 @@ import 'features/notices/presentation/screens/notices_screen.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
+  await initializeDateFormatting();
 
   final debugFlags = DebugFailureFlags();
   final mockAdapter = NoticesMockAdapter(debugFlags: debugFlags);
@@ -74,7 +76,10 @@ class _Notice101AppState extends State<Notice101App> {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
-      localizationsDelegates: context.localizationDelegates,
+      localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+        ...context.localizationDelegates,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: context.supportedLocales,
       locale: context.locale,
       routerConfig: _router,

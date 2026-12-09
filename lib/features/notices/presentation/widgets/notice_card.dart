@@ -54,7 +54,9 @@ class NoticeCard extends StatelessWidget {
 
     return Dismissible(
       key: ValueKey<String>('dismiss_${notice.id}'),
-      direction: DismissDirection.horizontal,
+      direction: isInFlight
+          ? DismissDirection.none
+          : DismissDirection.horizontal,
       confirmDismiss: (_) async {
         onSwipeToggle();
         return false;
@@ -277,8 +279,11 @@ class _AttachmentChip extends StatelessWidget {
     final tokens = context.noticeTheme;
     final textTheme = Theme.of(context).textTheme;
     final uri = Uri.tryParse(url);
-    final label = uri != null && uri.pathSegments.isNotEmpty
-        ? uri.pathSegments.last
+    final lastSegment = uri?.pathSegments
+        .where((segment) => segment.isNotEmpty)
+        .lastOrNull;
+    final label = (lastSegment != null && lastSegment.isNotEmpty)
+        ? lastSegment
         : 'attachmentLabel'.tr();
 
     return Semantics(

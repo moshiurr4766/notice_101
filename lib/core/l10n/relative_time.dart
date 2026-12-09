@@ -69,12 +69,16 @@ abstract final class LocaleTimeFormatter {
       return 'timeYesterday'.tr();
     }
 
+    final safeLocale = DateFormat.localeExists(languageCode)
+        ? languageCode
+        : 'en';
+
     if (dayDelta >= 2 && dayDelta < 7) {
-      final weekday = DateFormat.E(languageCode).format(publishedAt);
+      final weekday = DateFormat.E(safeLocale).format(publishedAt);
       return localizeDigits(weekday, languageCode);
     }
 
-    final formattedDate = DateFormat.MMMd(languageCode).format(publishedAt);
+    final formattedDate = DateFormat.MMMd(safeLocale).format(publishedAt);
     return localizeDigits(formattedDate, languageCode);
   }
 

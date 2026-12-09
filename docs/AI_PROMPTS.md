@@ -17,3 +17,15 @@ This file records every prompt provided during the development of **Notice 101**
   4. Presentation layer (`NoticesController`, `NoticesScreen`, `NoticeCard`, `NoticeFilterChips`, `NoticeSkeletonList`, `NoticesEmptyView`, `NoticesErrorView`, `main.dart` wiring).
   5. Unit and widget tests covering repository `server || local` merge logic, persist-on-success, optimistic mark-read + rollback, double-tap guard, mark-all rollback, pull-to-refresh error preservation, and in-place card expansion.
   6. Documentation (`README.md`, `docs/AI_PROMPTS.md`) and verification checklist.
+
+---
+
+## Prompt 2
+**Prompt:**
+> This type all issue fixed and full app check and review if any issue then solve (with screenshots showing `No MaterialLocalizations found` on `PopupMenuButton` and overflow).
+
+**Outcome:**
+- Root-caused the `No MaterialLocalizations found` crash when switching to Bangla (`Locale('bn')`): `package:material_ui` uses its own `MaterialLocalizations`, and its `DefaultMaterialLocalizations.delegate` only supports `en`, while `context.localizationDelegates` from `easy_localization` only supplies `flutter_localizations`'s legacy delegate. Fixed by including `...GlobalMaterialLocalizations.delegates` from `package:material_ui/material_ui.dart` and `initializeDateFormatting()` in `lib/main.dart`, plus a safe `DateFormat.localeExists` fallback in `LocaleTimeFormatter`.
+- Fixed a Riverpod 3.x state bug caught by full-flow widget testing: `NoticesScreen` previously guarded `isLoading`/`hasError` with `viewState == null`, which masked loading skeletons and `NoticesErrorView` on `retryLoad()` because Riverpod 3 retains the prior `value` inside `AsyncLoading`/`AsyncError`.
+- Made `_NoticesHeader` responsive with `Wrap` so narrow screens (`320dp`) and `1.4x` large text in Bangla never overflow, kept expanded items visible in the `Unread` filter until collapsed, guarded `Dismissible` while in-flight, and safely handled trailing slashes in attachment chip URLs.
+- Expanded `test/widget_test.dart` to cover the full EN/BN flow, all states, and narrow dark mode at `1.4x` text scale (`9/9` tests passing, `flutter analyze` clean).

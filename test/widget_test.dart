@@ -1,15 +1,21 @@
 import 'dart:convert';
+import 'dart:io';
 
+import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:notice_101/core/debug/debug_flags.dart';
 import 'package:notice_101/core/theme/app_theme.dart';
-import 'package:notice_101/features/notices/domain/entities/notice.dart';
+import 'package:notice_101/features/notices/data/local/read_state_store.dart';
+import 'package:notice_101/features/notices/data/mock/notices_mock_adapter.dart';
+import 'package:notice_101/features/notices/data/repositories/notices_repository_impl.dart';
 import 'package:notice_101/features/notices/domain/providers/notices_repository_provider.dart';
-import 'package:notice_101/features/notices/domain/repositories/notices_repository.dart';
 import 'package:notice_101/features/notices/presentation/screens/notices_screen.dart';
+import 'package:notice_101/features/notices/presentation/widgets/notice_skeleton_list.dart';
+import 'package:notice_101/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _InMemoryAssetLoader extends AssetLoader {
@@ -23,88 +29,192 @@ class _InMemoryAssetLoader extends AssetLoader {
   }
 }
 
-class _StubNoticesRepository implements NoticesRepository {
-  @override
-  Future<NoticesFeed> fetchNotices({bool unreadOnly = false}) async {
-    return NoticesFeed(
-      serverTime: DateTime.parse('2026-12-09T18:00:00+06:00'),
-      notices: <Notice>[
-        Notice(
-          id: 'n_001',
-          category: NoticeCategory.classes,
-          titleEn: 'Class rescheduled',
-          titleBn: 'ক্লাসের সময় পরিবর্তন',
-          bodyEn: 'Tomorrow Math moves from 4 PM to 5 PM.',
-          bodyBn: 'আগামীকালের গণিত ক্লাস বিকাল ৪টার বদলে ৫টায় হবে।',
-          publishedAt: DateTime.parse('2026-12-09T16:00:00+06:00'),
-          isRead: false,
-        ),
+late final String _enJson;
+late final String _bnJson;
+late final String _noticesJson;
+
+Future<Widget> _buildTestApp({
+  required DebugFailureFlags debugFlags,
+  Duration loadDelay = Duration.zero,
+  Duration saveDelay = Duration.zero,
+  ThemeData? themeOverride,
+}) async {
+  SharedPreferences.setMockInitialValues(<String, Object>{});
+  await EasyLocalization.ensureInitialized();
+
+  final mockAdapter = NoticesMockAdapter(
+    debugFlags: debugFlags,
+    loadAssetJson: () async => _noticesJson,
+    loadDelay: loadDelay,
+    saveDelay: saveDelay,
+  );
+  final dio = Dio(BaseOptions(baseUrl: 'https://mock.notice101.local'))
+    ..httpClientAdapter = mockAdapter;
+  final repository = NoticesRepositoryImpl(
+    dio: dio,
+    readStateStore: SharedPrefsReadStateStore(),
+    mockAdapter: mockAdapter,
+  );
+
+  return EasyLocalization(
+    supportedLocales: const <Locale>[Locale('en'), Locale('bn')],
+    path: 'assets/translations',
+    fallbackLocale: const Locale('en'),
+    saveLocale: false,
+    assetLoader: _InMemoryAssetLoader(<String, Map<String, dynamic>>{
+      'en': jsonDecode(_enJson) as Map<String, dynamic>,
+      'bn': jsonDecode(_bnJson) as Map<String, dynamic>,
+    }),
+    child: ProviderScope(
+      overrides: [
+        debugFailureFlagsProvider.overrideWithValue(debugFlags),
+        noticesRepositoryProvider.overrideWithValue(repository),
       ],
-    );
-  }
-
-  @override
-  Future<void> markAsRead(String id) async {}
-
-  @override
-  Future<void> markAsUnread(String id) async {}
-
-  @override
-  Future<int> markAllRead() async => 1;
-
-  @override
-  Future<void> clearLocalReadState() async {}
+      child: themeOverride == null
+          ? const Notice101App()
+          : Builder(
+              builder: (context) => MaterialApp(
+                theme: themeOverride,
+                localizationsDelegates: <LocalizationsDelegate<dynamic>>[
+                  ...context.localizationDelegates,
+                  ...GlobalMaterialLocalizations.delegates,
+                ],
+                supportedLocales: context.supportedLocales,
+                locale: context.locale,
+                home: const NoticesScreen(),
+              ),
+            ),
+    ),
+  );
 }
 
 void main() {
-  testWidgets('tapping an unread notice expands it in place and clears New', (
-    WidgetTester tester,
-  ) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{});
-    await EasyLocalization.ensureInitialized();
-
-    final enJson = await rootBundle.loadString('assets/translations/en.json');
-    final bnJson = await rootBundle.loadString('assets/translations/bn.json');
-
-    await tester.pumpWidget(
-      EasyLocalization(
-        supportedLocales: const <Locale>[Locale('en'), Locale('bn')],
-        path: 'assets/translations',
-        fallbackLocale: const Locale('en'),
-        assetLoader: _InMemoryAssetLoader(<String, Map<String, dynamic>>{
-          'en': jsonDecode(enJson) as Map<String, dynamic>,
-          'bn': jsonDecode(bnJson) as Map<String, dynamic>,
-        }),
-        child: ProviderScope(
-          overrides: [
-            noticesRepositoryProvider.overrideWithValue(
-              _StubNoticesRepository(),
-            ),
-          ],
-          child: Builder(
-            builder: (context) => MaterialApp(
-              theme: AppTheme.light(),
-              localizationsDelegates: context.localizationDelegates,
-              supportedLocales: context.supportedLocales,
-              locale: context.locale,
-              home: const NoticesScreen(),
-            ),
-          ),
-        ),
-      ),
-    );
-
-    await tester.pumpAndSettle();
-
-    expect(find.text('Notices'), findsOneWidget);
-    expect(find.text('Class rescheduled'), findsOneWidget);
-    expect(find.text('New'), findsOneWidget);
-    expect(find.text('Tomorrow Math moves from 4 PM to 5 PM.'), findsNothing);
-
-    await tester.tap(find.text('Class rescheduled'));
-    await tester.pumpAndSettle();
-
-    expect(find.text('New'), findsNothing);
-    expect(find.text('Tomorrow Math moves from 4 PM to 5 PM.'), findsOneWidget);
+  setUpAll(() async {
+    _enJson = File('assets/translations/en.json').readAsStringSync();
+    _bnJson = File('assets/translations/bn.json').readAsStringSync();
+    _noticesJson = File('assets/mock/notices.json').readAsStringSync();
+    await initializeDateFormatting();
   });
+
+  testWidgets(
+    'full app flow: skeleton -> EN/BN switch -> expand -> rollback -> empty -> error',
+    (WidgetTester tester) async {
+      final debugFlags = DebugFailureFlags();
+      final app = await _buildTestApp(
+        debugFlags: debugFlags,
+        loadDelay: const Duration(milliseconds: 120),
+        saveDelay: const Duration(milliseconds: 40),
+      );
+
+      await tester.pumpWidget(app);
+      // Let EasyLocalization load translations on first frame, while API is loading.
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 20));
+      expect(find.byType(NoticeSkeletonList), findsOneWidget);
+
+      await tester.pumpAndSettle();
+      expect(find.text('Notices'), findsOneWidget);
+      expect(find.text('Exam routine published'), findsOneWidget);
+
+      // Switch EN -> বাংলা and verify PopupMenuButton + Bangla UI do not throw.
+      await tester.tap(find.text('বাংলা'));
+      await tester.pumpAndSettle();
+      expect(find.text('নোটিশ'), findsOneWidget);
+      expect(find.text('পরীক্ষার রুটিন প্রকাশিত হয়েছে'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      // Switch back বাংলা -> EN.
+      await tester.tap(find.text('EN'));
+      await tester.pumpAndSettle();
+      expect(find.text('Notices'), findsOneWidget);
+
+      // Tap an unread notice with a link -> expands in place and shows attachment chip.
+      await tester.tap(find.text('Exam routine published'));
+      await tester.pumpAndSettle();
+      expect(find.text('final-routine'), findsOneWidget);
+
+      // Arm one-shot save failure via debug menu, then tap another unread notice.
+      await tester.tap(find.byIcon(Icons.bug_report_outlined));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Fail next save once'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Class rescheduled'));
+      await tester.pumpAndSettle();
+      expect(find.text("Couldn't mark as read"), findsOneWidget);
+      expect(find.text('RETRY'), findsOneWidget);
+
+      // Tap RETRY -> succeeds cleanly.
+      await tester.tap(find.text('RETRY'));
+      await tester.pumpAndSettle();
+
+      // Mark all read and switch to Unread filter -> caught up state.
+      await tester.tap(find.text('Mark all read'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Unread'));
+      await tester.pumpAndSettle();
+      expect(find.text("You're all caught up"), findsOneWidget);
+
+      // Empty state via debug menu.
+      await tester.tap(find.byIcon(Icons.bug_report_outlined));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Empty mock list'));
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pumpAndSettle();
+      expect(find.text('No notices yet'), findsOneWidget);
+
+      // Disable empty mode, then trigger full-screen Error state and recover via Retry.
+      await tester.tap(find.byIcon(Icons.bug_report_outlined));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Empty mock list'));
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byIcon(Icons.bug_report_outlined));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Simulate load error screen'));
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pumpAndSettle();
+      expect(find.text("Couldn't load notices"), findsOneWidget);
+
+      await tester.tap(find.text('Retry'));
+      await tester.pump(const Duration(milliseconds: 150));
+      await tester.pumpAndSettle();
+      expect(find.text('Exam routine published'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'narrow 320px dark mode with 1.4x text scale renders without overflow',
+    (WidgetTester tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+
+      final debugFlags = DebugFailureFlags();
+      final app = await _buildTestApp(
+        debugFlags: debugFlags,
+        themeOverride: AppTheme.dark(),
+      );
+
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(1.4)),
+          child: app,
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 50));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('বাংলা'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('নোটিশ'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

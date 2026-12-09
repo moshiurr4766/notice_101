@@ -40,9 +40,9 @@ class _NoticesScreenState extends ConsumerState<NoticesScreen> {
       _handleFeedback(feedback);
     });
 
-    final viewState = noticesAsync.value;
-    final isLoading = noticesAsync.isLoading && viewState == null;
-    final hasError = noticesAsync.hasError && viewState == null;
+    final isLoading = noticesAsync.isLoading;
+    final hasError = noticesAsync.hasError;
+    final viewState = (isLoading || hasError) ? null : noticesAsync.value;
 
     return Scaffold(
       body: SafeArea(
@@ -272,10 +272,16 @@ class _NoticesHeader extends ConsumerWidget {
         AppSpacing.sm,
         AppSpacing.sm,
       ),
-      child: Row(
-        children: <Widget>[
-          Expanded(
-            child: Row(
+      child: SizedBox(
+        width: double.infinity,
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.sm,
+          runSpacing: AppSpacing.xs,
+          children: <Widget>[
+            Row(
+              mainAxisSize: MainAxisSize.min,
               children: <Widget>[
                 Flexible(
                   child: Text(
@@ -314,31 +320,40 @@ class _NoticesHeader extends ConsumerWidget {
                 ],
               ],
             ),
-          ),
-          if (showControls)
-            TextButton(
-              onPressed: canMarkAll ? onMarkAllRead : null,
-              style: TextButton.styleFrom(
-                minimumSize: const Size(
-                  AppSpacing.minTapTarget,
-                  AppSpacing.minTapTarget,
-                ),
-                foregroundColor: Theme.of(context).colorScheme.primary,
-                disabledForegroundColor: tokens.mutedMetaColor,
-              ),
-              child: Text(
-                'markAllRead'.tr(),
-                style: textTheme.labelLarge?.copyWith(
-                  fontWeight: FontWeight.w600,
-                  color: canMarkAll
-                      ? Theme.of(context).colorScheme.primary
-                      : tokens.mutedMetaColor,
-                ),
-              ),
+            Wrap(
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.xxs,
+              children: <Widget>[
+                if (showControls)
+                  TextButton(
+                    onPressed: canMarkAll ? onMarkAllRead : null,
+                    style: TextButton.styleFrom(
+                      minimumSize: const Size(
+                        AppSpacing.minTapTarget,
+                        AppSpacing.minTapTarget,
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                      ),
+                      foregroundColor: Theme.of(context).colorScheme.primary,
+                      disabledForegroundColor: tokens.mutedMetaColor,
+                    ),
+                    child: Text(
+                      'markAllRead'.tr(),
+                      style: textTheme.labelLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        color: canMarkAll
+                            ? Theme.of(context).colorScheme.primary
+                            : tokens.mutedMetaColor,
+                      ),
+                    ),
+                  ),
+                _LanguageToggleButton(onTap: onToggleLanguage),
+                if (kDebugMode) _DebugMenuButton(onDebugAction: onDebugAction),
+              ],
             ),
-          _LanguageToggleButton(onTap: onToggleLanguage),
-          if (kDebugMode) _DebugMenuButton(onDebugAction: onDebugAction),
-        ],
+          ],
+        ),
       ),
     );
   }

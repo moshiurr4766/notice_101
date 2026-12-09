@@ -54,7 +54,8 @@ abstract class NoticesViewState with _$NoticesViewState {
   List<Notice> get filteredNotices {
     return switch (activeFilter) {
       NoticeFilter.all => notices,
-      NoticeFilter.unread => notices.where((n) => !n.isRead).toList(),
+      NoticeFilter.unread =>
+        notices.where((n) => !n.isRead || expandedIds.contains(n.id)).toList(),
       NoticeFilter.exams =>
         notices.where((n) => n.category == NoticeCategory.exams).toList(),
       NoticeFilter.classes =>
@@ -225,7 +226,11 @@ class NoticesController extends _$NoticesController {
         .toList();
 
     state = AsyncData(
-      current.copyWith(notices: optimistic, isMarkingAll: true),
+      current.copyWith(
+        notices: optimistic,
+        expandedIds: const <String>{},
+        isMarkingAll: true,
+      ),
     );
 
     try {

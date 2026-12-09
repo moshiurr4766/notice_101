@@ -1,85 +1,125 @@
 # Notice 101
 
-A calm, clear, single-screen school notice board built with Flutter, Dart 3, Riverpod (codegen), GoRouter, Dio (mock `HttpClientAdapter`), Freezed, EasyLocalization (EN / বাংলা), and SharedPreferences.
-
-> AI prompt log: [docs/AI_PROMPTS.md](docs/AI_PROMPTS.md)
+A calm, scannable, single-screen school notice board built with Flutter. Designed for fast reading at a glance—unread notices stand out clearly without relying on colour alone, tapping expands a notice in place and marks it read optimistically, and failed saves roll back gracefully with an instant retry action.
 
 ---
 
-## How to Run
+## Highlights
 
-1. **Install dependencies**
-   ```bash
-   flutter pub get
-   ```
-2. **Generate Freezed, JSON, and Riverpod code**
-   ```bash
-   dart run build_runner build --delete-conflicting-outputs
-   ```
-3. **Run the app**
-   ```bash
-   flutter run
-   ```
-4. **Verify static analysis, formatting, and tests**
-   ```bash
-   dart format --output=none --set-exit-if-changed lib test
-   flutter analyze
-   flutter test
-   ```
+- **Single-Screen Experience**: Branded splash screen transitioning into a clean notice feed on `/` via `GoRouter`.
+- **In-Place Reading & Optimistic Updates**: Tapping a notice expands its full body inline (`AnimatedSize`), decrements the unread badge immediately, and rolls back kindly with a `RETRY` SnackBar if persistence fails.
+- **Double-Tap & Concurrency Guards**: Tracks in-flight notice IDs and disables bulk actions while saving to prevent duplicate network calls.
+- **Offline-Ready Read State**: Persists read IDs in `SharedPreferences` only after a save succeeds, merging `server || local` on every load so read state survives app restarts.
+- **Bilingual (English & বাংলা)**: Full UI, notice content, relative timestamps, and Bangla numerals (`০–৯`) powered by `easy_localization`.
+- **Adaptive Light & Dark Theme**: Built around `#0891B2`, `#E6F6FA`, `#0F2530`, and `#E5484D` using `ThemeExtension`, `AppSpacing`, and `AppRadii` tokens (`ThemeMode.system`).
+- **Filtering, Attachments & Swipe Actions**: Filter chips (`All`, `Unread`, `Exams`, `Classes`), copyable attachment chips for linked notices, and swipe-to-toggle read/unread with `UNDO`.
+
+---
+
+## Tech Stack
+
+| Layer | Technology |
+| :--- | :--- |
+| **Framework** | Flutter (3.50+), Dart 3 |
+| **State Management** | `flutter_riverpod`, `riverpod_annotation`, `riverpod_generator` |
+| **Routing** | `go_router` |
+| **Networking (Mock)** | `dio` with a custom `HttpClientAdapter` |
+| **Models & Serialization** | `freezed`, `json_serializable` |
+| **Localization** | `easy_localization`, `intl` |
+| **Local Persistence** | `shared_preferences` |
 
 ---
 
 ## Architecture
 
-- **`lib/core/`**
-  - `config/app_config.dart`: Centralized mock delays (`5s` load, `500ms` save), empty-list flag (`mockReturnEmptyList`), asset paths, and storage keys.
-  - `debug/debug_flags.dart`: Deterministic one-shot failure and empty-list switches (`DebugFailureFlags`, exposed only in `kDebugMode`).
-  - `theme/app_theme.dart`: Light and dark `ThemeData` built from the brief palette (`#0891B2`, `#E6F6FA`, `#0F2530`, `#E5484D`) using `NoticeThemeExtension`, `AppSpacing`, and `AppRadii`.
-  - `l10n/relative_time.dart`: Localized relative time (`Just now`, `2 h ago`, `Yesterday`, `Mon`, `Dec 4`) and Bangla numeral formatting (`০–৯`).
-  - `router/app_router.dart`: `GoRouter` setup with the single `/` route.
-- **`lib/features/notices/domain/`**
-  - Freezed `Notice` and `NoticesFeed` entities, `NoticeCategory`, `NoticeFailure`, abstract `NoticesRepository`, and Riverpod providers (`noticesRepositoryProvider`, `debugFailureFlagsProvider`).
-- **`lib/features/notices/data/`**
-  - `NoticeDto` / `NoticesResponseDto` (`freezed` + `json_serializable`).
-  - `NoticesMockAdapter`: Dio `HttpClientAdapter` serving `assets/mock/notices.json` in memory for `GET /notices`, `GET /notices?filter=unread`, `POST /notices/{id}/read`, `POST /notices/{id}/unread`, and `POST /notices/read-all`.
-  - `SharedPrefsReadStateStore`: Stores read notice IDs in `SharedPreferences` only after API saves succeed.
-  - `NoticesRepositoryImpl`: Merges read state on load (`server.isRead || localReadIds.contains(id)`).
-- **`lib/features/notices/presentation/`**
-  - Strictly depends only on `domain/` and `core/` (never imports `data/`). Concrete wiring happens via `ProviderScope` overrides in `lib/main.dart`.
-  - `NoticesController` (`AsyncNotifier`) handles optimistic mark-read, in-flight double-tap protection, `markAllRead` snapshot + rollback, pull-to-refresh preserving existing notices on error, and swipe-to-toggle with Undo.
+The project follows a **feature-first Clean Architecture** layout with strict layer boundaries:
+
+```text
+lib/
+├── main.dart                         # App bootstrap, localization & ProviderScope DI overrides
+├── core/
+│   ├── config/app_config.dart        # Mock API delays, asset paths, storage keys
+│   ├── debug/debug_flags.dart        # Deterministic debug switches (kDebugMode)
+│   ├── l10n/relative_time.dart       # Localized relative time & Bangla numeral formatter
+│   ├── router/app_router.dart        # Single-route GoRouter configuration ("/")
+│   ├── theme/app_theme.dart          # Light/dark ColorScheme & NoticeThemeExtension tokens
+│   └── widgets/
+│       ├── pulse_box.dart            # Animated skeleton placeholder unit
+│       └── splash_gate.dart          # Branded startup splash transition
+└── features/notices/
+    ├── domain/                       # Pure entities, repository interface, Riverpod contracts
+    ├── data/                         # DTOs, Dio mock adapter, SharedPreferences store, repo impl
+    └── presentation/                 # NoticesController, NoticesScreen, cards, chips, state views
+```
+
+- **Dependency Rule**: `presentation` depends strictly on `domain` and `core`, never importing `data`. The concrete `NoticesRepositoryImpl` is bound at the composition root in `lib/main.dart`.
 
 ---
 
-## Key Decisions & Resolved Ambiguities
+## Getting Started
 
-1. **Mock API Delays (`5s` load vs `~500ms` save)**: The brief mentions a 5-second delay on pages 2–3 and ~0.5s in the Mock API table. `AppConfig.loadDelay` uses `5s` so the 5-row skeleton is visibly verifiable, while `AppConfig.saveDelay` uses `500ms` so optimistic interactions and rollback feel snappy.
-2. **Timestamps (`published_at`)**: The sample JSON in the PDF used time-only strings (`"09:45:00"`), whereas the wireframes show `"2 h ago"`, `"Yesterday"`, and `"Mon"`. `assets/mock/notices.json` uses full ISO-8601 timestamps relative to `server_time` so `LocaleTimeFormatter` produces accurate, localized relative labels.
-3. **Deterministic Error & Empty Verification**: Instead of turning off device Wi-Fi or commenting out mock code, a `kDebugMode`-only bug icon in the header lets testers arm a deterministic one-shot load failure, one-shot save failure, empty list toggle (also configurable via `AppConfig.mockReturnEmptyList`), or local read-state reset.
-4. **Category Icons & Unread Badge**: Mapped `exams` → assignment icon, `classes` → video icon, and `general` → campaign/megaphone icon, paired with a compact unread pill badge beside the `"Notices"` heading.
-5. **Client-Side Chip Filtering**: Filter chips (`All`, `Unread`, `Exams`, `Classes`) filter loaded notices client-side for instant switching without re-triggering the 5s load, while `NoticesMockAdapter` also implements `GET /notices?filter=unread` per the API contract.
-6. **Flutter 3.50+ Material Import**: Uses `package:material_ui/material_ui.dart` (the non-deprecated Material package in Flutter 3.50+) to keep `flutter analyze` completely clean.
+### Prerequisites
+- Flutter SDK (stable channel, Dart 3.14+)
+
+### Setup & Run
+
+1. **Install packages**
+   ```bash
+   flutter pub get
+   ```
+
+2. **Generate Freezed, JSON, and Riverpod code**
+   ```bash
+   dart run build_runner build --delete-conflicting-outputs
+   ```
+
+3. **Launch the app**
+   ```bash
+   flutter run
+   ```
+
+### Quality Checks
+
+```bash
+dart format --output=none --set-exit-if-changed lib test
+flutter analyze
+flutter test
+```
 
 ---
 
-## How to Verify All States
+## Engineering Decisions
 
-1. **Loading State (5s skeleton)**: Launch the app (or tap **Retry** from Error state). Five pulsing skeleton rows appear for 5 seconds before notices load.
-2. **Unread & In-Place Expand**: Tap any notice marked with a leading dot, bold title, and `"New"`. It expands smoothly in place, clears `"New"`, decrements the unread badge immediately, and persists across restarts.
-3. **Save Failed (Rollback + Retry)**: Open the debug bug menu (`kDebugMode`) → **Fail next save once** → tap an unread notice (or **Mark all read**). It marks read optimistically for ~500ms, then rolls back to unread and shows the dark pill SnackBar (`"Couldn't mark as read"` with `"RETRY"`). Tapping **RETRY** completes the save.
-4. **Error State (Full-Screen & Pull-to-Refresh)**:
-   - **Full-screen error**: Open the debug bug menu → **Simulate load error screen** → shows the 5s skeleton followed by `"Couldn't load notices"` with the **Retry** button (tapping **Retry** recovers cleanly).
-   - **Pull-to-refresh error**: Open the debug bug menu → **Fail next load once** → pull down to refresh → keeps the existing notices visible and shows the `"Couldn't refresh notices"` SnackBar.
-5. **Empty & Caught-Up States**:
-   - **Empty**: Open the debug bug menu → **Empty mock list** (or set `AppConfig.mockReturnEmptyList = true`) → shows `"No notices yet"`.
-   - **Caught-up**: Tap **Mark all read** and switch to the **Unread** filter chip → shows `"You're all caught up"`.
-6. **EN ↔ বাংলা & Dark Mode**: Tap the `বাংলা` / `EN` pill in the top bar to switch UI, notice content, and digits (`০–৯`). Toggle system dark mode to verify `ThemeMode.system`.
+| Decision | Rationale |
+| :--- | :--- |
+| **Mock Delays (`5s` load / `500ms` save)** | Centralized in `AppConfig`. A 5-second initial load makes the 5-row skeleton clearly verifiable, while 500ms saves keep optimistic UI and rollback responsive. |
+| **ISO-8601 `published_at` Timestamps** | Full ISO-8601 datetimes relative to `server_time` in `assets/mock/notices.json` enable accurate localized formatting (`Just now`, `2 h ago`, `Yesterday`, `Mon`) across locales. |
+| **Deterministic Debug Triggers** | A `kDebugMode`-only debug menu in the header provides repeatable one-shot failure and empty-state toggles instead of unpredictable random errors. |
+| **Client-Side Filtering + Query Support** | Filter chips filter the loaded feed instantaneously on the client, while `NoticesMockAdapter` also implements `GET /notices?filter=unread` to satisfy the REST contract. |
+| **Bangla `MaterialLocalizations` Compatibility** | Explicitly registers `GlobalMaterialLocalizations.delegates` from `package:material_ui` alongside `easy_localization` delegates so Material widgets (e.g., `PopupMenuButton`) localize cleanly in `bn`. |
 
 ---
 
-## What I Cut & What I'd Do With More Time
+## Verifying App States
 
-- **Cut**: External browser launch on attachment chip tap (currently copies the link to clipboard and shows a confirmation SnackBar to avoid adding extra platform plugins outside the brief's stack).
-- **With More Time**:
-  - Open attachment URLs via `url_launcher` or an in-app preview sheet.
-  - Add golden screenshot tests covering light/dark mode and EN/বাংলা text scaling.
-  - Add offline cache timestamps and pagination for larger notice feeds.
+Use the app directly or the debug icon (`kDebugMode` only) in the top-right header to verify every state:
+
+| State | How to Verify |
+| :--- | :--- |
+| **Splash & Loading Skeleton** | Cold start the app (or tap **Retry** on Error) to view the branded splash transition followed by the 5-second pulsing skeleton list. |
+| **In-Place Expand & Read** | Tap any unread card (dot + bold title + `New`) to expand its body inline and decrement the unread counter immediately. Restart the app to confirm persistence. |
+| **Save Failure & Rollback** | Open the debug menu → **Fail next save once** → tap an unread notice (or **Mark all read**). The item rolls back to unread and displays a floating SnackBar with **RETRY**. |
+| **Full-Screen Error** | Open the debug menu → **Simulate load error screen** → shows `"Couldn't load notices"` with a functional **Retry** button. |
+| **Pull-to-Refresh Error** | Open the debug menu → **Fail next load once** → pull down on the list → keeps existing notices intact and shows a refresh error SnackBar. |
+| **Empty & Caught-Up** | Toggle **Empty mock list** in the debug menu for `"No notices yet"`, or tap **Mark all read** and select **Unread** for `"You're all caught up"`. |
+| **Localization & Dark Mode** | Tap `বাংলা` / `EN` in the header to switch language and digits live; toggle system dark mode to inspect `AppTheme.dark()`. |
+
+---
+
+## Scope & Future Improvements
+
+- **Current Trade-offs**: Attachment chips copy the notice URL to the clipboard and confirm via SnackBar instead of launching an external browser, keeping dependencies strictly aligned with the core stack.
+- **Next Iterations**:
+  - Open attachment links in-app or via `url_launcher`.
+  - Add golden screenshot tests across light/dark themes and large accessibility font scales.
+  - Introduce paginated fetching and cache-expiry metadata for larger notice feeds.

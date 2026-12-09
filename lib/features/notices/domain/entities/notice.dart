@@ -3,11 +3,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'notice.freezed.dart';
 
 /// Supported notice categories in Notice 101.
-enum NoticeCategory {
-  exams,
-  classes,
-  general,
-}
+enum NoticeCategory { exams, classes, general }
 
 /// Domain model representing a single school notice.
 @freezed

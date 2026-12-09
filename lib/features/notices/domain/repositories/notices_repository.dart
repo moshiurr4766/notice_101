@@ -1,10 +1,7 @@
 import '../entities/notice.dart';
 
 /// Domain-level failure types so raw exceptions never leak to the UI.
-enum NoticeFailureReason {
-  loadFailed,
-  saveFailed,
-}
+enum NoticeFailureReason { loadFailed, saveFailed }
 
 /// Safe, user-facing failure wrapper thrown by [NoticesRepository].
 class NoticeFailure implements Exception {

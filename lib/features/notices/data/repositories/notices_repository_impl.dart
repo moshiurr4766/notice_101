@@ -9,23 +9,21 @@ import '../models/notice_dto.dart';
 /// Concrete [NoticesRepository] backed by a [Dio] mock API and [ReadStateStore].
 class NoticesRepositoryImpl implements NoticesRepository {
   NoticesRepositoryImpl({
-    required Dio dio,
-    required ReadStateStore readStateStore,
-    NoticesMockAdapter? mockAdapter,
-  }) : _dio = dio,
-       _readStateStore = readStateStore,
-       _mockAdapter = mockAdapter;
+    required this.dio,
+    required this.readStateStore,
+    this.mockAdapter,
+  });
 
-  final Dio _dio;
-  final ReadStateStore _readStateStore;
-  final NoticesMockAdapter? _mockAdapter;
+  final Dio dio;
+  final ReadStateStore readStateStore;
+  final NoticesMockAdapter? mockAdapter;
 
   List<String> _knownNoticeIds = const <String>[];
 
   @override
   Future<NoticesFeed> fetchNotices({bool unreadOnly = false}) async {
     try {
-      final response = await _dio.get<Map<String, dynamic>>(
+      final response = await dio.get<Map<String, dynamic>>(
         '/notices',
         queryParameters: unreadOnly
             ? <String, dynamic>{'filter': 'unread'}
@@ -37,7 +35,7 @@ class NoticesRepositoryImpl implements NoticesRepository {
       }
 
       final dto = NoticesResponseDto.fromJson(data);
-      final localReadIds = await _readStateStore.getReadIds();
+      final localReadIds = await readStateStore.getReadIds();
       _knownNoticeIds = dto.notices.map((item) => item.id).toList();
 
       final merged = dto.notices
@@ -64,8 +62,8 @@ class NoticesRepositoryImpl implements NoticesRepository {
   @override
   Future<void> markAsRead(String id) async {
     try {
-      await _dio.post<Map<String, dynamic>>('/notices/$id/read');
-      await _readStateStore.markRead(id);
+      await dio.post<Map<String, dynamic>>('/notices/$id/read');
+      await readStateStore.markRead(id);
     } on DioException {
       throw const NoticeFailure(NoticeFailureReason.saveFailed);
     } on Object {
@@ -76,8 +74,8 @@ class NoticesRepositoryImpl implements NoticesRepository {
   @override
   Future<void> markAsUnread(String id) async {
     try {
-      await _dio.post<Map<String, dynamic>>('/notices/$id/unread');
-      await _readStateStore.markUnread(id);
+      await dio.post<Map<String, dynamic>>('/notices/$id/unread');
+      await readStateStore.markUnread(id);
     } on DioException {
       throw const NoticeFailure(NoticeFailureReason.saveFailed);
     } on Object {
@@ -88,12 +86,12 @@ class NoticesRepositoryImpl implements NoticesRepository {
   @override
   Future<int> markAllRead() async {
     try {
-      final response = await _dio.post<Map<String, dynamic>>(
+      final response = await dio.post<Map<String, dynamic>>(
         '/notices/read-all',
       );
       final updated = (response.data?['updated'] as num?)?.toInt() ?? 0;
       if (_knownNoticeIds.isNotEmpty) {
-        await _readStateStore.markAllRead(_knownNoticeIds);
+        await readStateStore.markAllRead(_knownNoticeIds);
       }
       return updated;
     } on DioException {
@@ -105,7 +103,7 @@ class NoticesRepositoryImpl implements NoticesRepository {
 
   @override
   Future<void> clearLocalReadState() async {
-    await _readStateStore.clear();
-    _mockAdapter?.resetInMemory();
+    await readStateStore.clear();
+    mockAdapter?.resetInMemory();
   }
 }

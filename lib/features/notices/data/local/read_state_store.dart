@@ -29,18 +29,18 @@ class SharedPrefsReadStateStore implements ReadStateStore {
   @override
   Future<void> markRead(String id) async {
     final prefs = await _prefsFactory();
-    final ids = (prefs.getStringList(AppConfig.readIdsStorageKey) ?? <String>[])
-        .toSet()
-      ..add(id);
+    final ids =
+        (prefs.getStringList(AppConfig.readIdsStorageKey) ?? <String>[]).toSet()
+          ..add(id);
     await prefs.setStringList(AppConfig.readIdsStorageKey, ids.toList());
   }
 
   @override
   Future<void> markUnread(String id) async {
     final prefs = await _prefsFactory();
-    final ids = (prefs.getStringList(AppConfig.readIdsStorageKey) ?? <String>[])
-        .toSet()
-      ..remove(id);
+    final ids =
+        (prefs.getStringList(AppConfig.readIdsStorageKey) ?? <String>[]).toSet()
+          ..remove(id);
     await prefs.setStringList(AppConfig.readIdsStorageKey, ids.toList());
   }
 
@@ -48,8 +48,7 @@ class SharedPrefsReadStateStore implements ReadStateStore {
   Future<void> markAllRead(Iterable<String> ids) async {
     final prefs = await _prefsFactory();
     final merged =
-        (prefs.getStringList(AppConfig.readIdsStorageKey) ?? <String>[])
-            .toSet()
+        (prefs.getStringList(AppConfig.readIdsStorageKey) ?? <String>[]).toSet()
           ..addAll(ids);
     await prefs.setStringList(AppConfig.readIdsStorageKey, merged.toList());
   }

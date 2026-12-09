@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter/services.dart';
@@ -17,16 +16,15 @@ import '../../../../core/debug/debug_flags.dart';
 /// - `POST /notices/read-all` -> `200 { updated: <count> }`
 class NoticesMockAdapter implements HttpClientAdapter {
   NoticesMockAdapter({
-    required DebugFailureFlags debugFlags,
+    required this.debugFlags,
     Future<String> Function()? loadAssetJson,
     this.loadDelay = AppConfig.loadDelay,
     this.saveDelay = AppConfig.saveDelay,
-  }) : _debugFlags = debugFlags,
-       _loadAssetJson =
+  }) : _loadAssetJson =
            loadAssetJson ??
            (() => rootBundle.loadString(AppConfig.noticesAssetPath));
 
-  final DebugFailureFlags _debugFlags;
+  final DebugFailureFlags debugFlags;
   final Future<String> Function() _loadAssetJson;
   final Duration loadDelay;
   final Duration saveDelay;
@@ -62,14 +60,14 @@ class NoticesMockAdapter implements HttpClientAdapter {
 
     if (method == 'GET' && path == '/notices') {
       await Future<void>.delayed(loadDelay);
-      if (_debugFlags.consumeFailNextLoad()) {
+      if (debugFlags.consumeFailNextLoad()) {
         return _jsonResponse(503, <String, dynamic>{
           'error': 'simulated_load_failure',
         });
       }
 
       await _ensureSeeded();
-      final notices = _debugFlags.returnEmptyList
+      final notices = debugFlags.returnEmptyList
           ? <Map<String, dynamic>>[]
           : _filteredNotices(options.queryParameters['filter'] as String?);
 
@@ -81,7 +79,7 @@ class NoticesMockAdapter implements HttpClientAdapter {
 
     if (method == 'POST' && path == '/notices/read-all') {
       await Future<void>.delayed(saveDelay);
-      if (_debugFlags.consumeFailNextSave()) {
+      if (debugFlags.consumeFailNextSave()) {
         return _jsonResponse(503, <String, dynamic>{
           'error': 'simulated_save_failure',
         });
@@ -107,7 +105,7 @@ class NoticesMockAdapter implements HttpClientAdapter {
           segments[0] == 'notices' &&
           (segments[2] == 'read' || segments[2] == 'unread')) {
         await Future<void>.delayed(saveDelay);
-        if (_debugFlags.consumeFailNextSave()) {
+        if (debugFlags.consumeFailNextSave()) {
           return _jsonResponse(503, <String, dynamic>{
             'error': 'simulated_save_failure',
           });
@@ -138,9 +136,7 @@ class NoticesMockAdapter implements HttpClientAdapter {
     final iterable = filter == 'unread'
         ? source.where((notice) => notice['is_read'] != true)
         : source;
-    return iterable
-        .map((notice) => Map<String, dynamic>.from(notice))
-        .toList();
+    return iterable.map((notice) => Map<String, dynamic>.from(notice)).toList();
   }
 
   ResponseBody _jsonResponse(int statusCode, Map<String, dynamic> body) {

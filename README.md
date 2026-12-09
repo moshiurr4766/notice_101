@@ -4,6 +4,13 @@ A calm, scannable, single-screen school notice board built with Flutter. Designe
 
 ---
 
+## Demo
+
+- **App Walkthrough Video**: [Watch Demo Recording](assets/video/app_video.mp4) (`assets/video/app_video.mp4`)
+- **Latest APK Release**: [Notice 101 v1.0.0](https://github.com/moshiurr4766/notice_101/releases/tag/v1.0.0)
+
+---
+
 ## Highlights
 
 - **Single-Screen Experience**: Branded splash screen transitioning into a clean notice feed on `/` via `GoRouter`.

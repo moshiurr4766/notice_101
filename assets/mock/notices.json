@@ -1,0 +1,129 @@
+{
+  "server_time": "2026-12-09T18:00:00+06:00",
+  "notices": [
+    {
+      "id": "n_006",
+      "category": "exams",
+      "title_en": "Exam routine published",
+      "title_bn": "পরীক্ষার রুটিন প্রকাশিত হয়েছে",
+      "body_en": "The final term exam schedule for December is now published. Please check your subject dates and room assignments before Friday.",
+      "body_bn": "ডিসেম্বরের ফাইনাল পরীক্ষার সময়সূচি প্রকাশিত হয়েছে। অনুগ্রহ করে শুক্রবারের আগে আপনার বিষয়ের তারিখ ও কক্ষ নম্বর দেখে নিন।",
+      "published_at": "2026-12-09T16:00:00+06:00",
+      "is_read": false,
+      "link": "https://notice101.edu.example/exams/final-routine"
+    },
+    {
+      "id": "n_001",
+      "category": "classes",
+      "title_en": "Class rescheduled",
+      "title_bn": "ক্লাসের সময় পরিবর্তন",
+      "body_en": "Tomorrow's Math class moves from 4 PM to 5 PM.",
+      "body_bn": "আগামীকালের গণিত ক্লাস বিকাল ৪টার বদলে ৫টায় হবে।",
+      "published_at": "2026-12-09T09:45:00+06:00",
+      "is_read": false
+    },
+    {
+      "id": "n_007",
+      "category": "classes",
+      "title_en": "Physics lab worksheet uploaded",
+      "title_bn": "পদার্থবিজ্ঞান ল্যাব ওয়ার্কশিট আপলোড হয়েছে",
+      "body_en": "Download the Optics experiment sheet and bring your completed observation table to tomorrow's lab session.",
+      "body_bn": "অপটিক্স পরীক্ষার ওয়ার্কশিট ডাউনলোড করুন এবং আগামীকালের ল্যাব সেশনে আপনার পর্যবেক্ষণ ছক নিয়ে আসুন।",
+      "published_at": "2026-12-09T08:30:00+06:00",
+      "is_read": false,
+      "link": "https://notice101.edu.example/classes/physics-optics-sheet.pdf"
+    },
+    {
+      "id": "n_003",
+      "category": "exams",
+      "title_en": "Exam reminder",
+      "title_bn": "পরীক্ষার অনুস্মারক",
+      "body_en": "Model Test 2 starts tomorrow at 10 AM. Be ready 10 minutes early.",
+      "body_bn": "মডেল টেস্ট ২ আগামীকাল সকাল ১০টায় শুরু হবে। ১০ মিনিট আগে প্রস্তুত থাকুন।",
+      "published_at": "2026-12-08T16:00:01+06:00",
+      "is_read": false
+    },
+    {
+      "id": "n_002",
+      "category": "general",
+      "title_en": "Holiday notice",
+      "title_bn": "ছুটির বিজ্ঞপ্তি",
+      "body_en": "Classes will be off on Monday for the national holiday.",
+      "body_bn": "জাতীয় ছুটির কারণে সোমবার ক্লাস বন্ধ থাকবে।",
+      "published_at": "2026-12-08T11:59:59+06:00",
+      "is_read": true
+    },
+    {
+      "id": "n_008",
+      "category": "general",
+      "title_en": "Fee reminder",
+      "title_bn": "বেতন পরিশোধের স্মারক",
+      "body_en": "Monthly tuition fees for December are due by the 15th. Late fees apply after the deadline.",
+      "body_bn": "ডিসেম্বর মাসের টিউশন ফি ১৫ তারিখের মধ্যে পরিশোধ করতে হবে। নির্ধারিত সময়ের পরে বিলম্ব ফি প্রযোজ্য হবে।",
+      "published_at": "2026-12-07T14:20:00+06:00",
+      "is_read": true
+    },
+    {
+      "id": "n_005",
+      "category": "classes",
+      "title_en": "Live class recording available",
+      "title_bn": "লাইভ ক্লাসের রেকর্ডিং পাওয়া যাচ্ছে",
+      "body_en": "Yesterday's English class recording is now available.",
+      "body_bn": "গতকালের ইংরেজি ক্লাসের রেকর্ডিং এখন পাওয়া যাচ্ছে।",
+      "published_at": "2026-12-06T19:00:00+06:00",
+      "is_read": true
+    },
+    {
+      "id": "n_009",
+      "category": "exams",
+      "title_en": "Mock test syllabus & marks split",
+      "title_bn": "মডেল টেস্টের সিলেবাস ও নম্বর বণ্টন",
+      "body_en": "Chapters 4 through 7 are included in the upcoming Biology mock test: 30 marks MCQ and 50 marks written.",
+      "body_bn": "আসন্ন জীববিজ্ঞান মডেল টেস্টে অধ্যায় ৪ থেকে ৭ অন্তর্ভুক্ত থাকবে: ৩০ নম্বর এমসিকিউ এবং ৫০ নম্বর লিখিত।",
+      "published_at": "2026-12-05T19:15:00+06:00",
+      "is_read": false,
+      "link": "https://notice101.edu.example/exams/biology-syllabus"
+    },
+    {
+      "id": "n_004",
+      "category": "general",
+      "title_en": "App update available",
+      "title_bn": "অ্যাপের নতুন সংস্করণ এসেছে",
+      "body_en": "Update the app to get the latest fixes and features.",
+      "body_bn": "সর্বশেষ ফিক্স ও ফিচার পেতে অ্যাপ আপডেট করুন।",
+      "published_at": "2026-12-05T17:30:00+06:00",
+      "is_read": true
+    },
+    {
+      "id": "n_010",
+      "category": "classes",
+      "title_en": "Chemistry revision notes shared",
+      "title_bn": "রসায়ন রিভিশন নোট শেয়ার করা হয়েছে",
+      "body_en": "Summary slides and solved organic chemistry reaction maps from Wednesday's review session are attached.",
+      "body_bn": "বুধবারের রিভিউ সেশনের সারসংক্ষেপ স্লাইড এবং অর্গানিক কেমিস্ট্রির সমাধান করা রিঅ্যাকশন ম্যাপ সংযুক্ত করা হয়েছে।",
+      "published_at": "2026-12-04T15:40:00+06:00",
+      "is_read": true,
+      "link": "https://notice101.edu.example/classes/chemistry-notes.pdf"
+    },
+    {
+      "id": "n_011",
+      "category": "exams",
+      "title_en": "Practical exam seating plan",
+      "title_bn": "ব্যবহারিক পরীক্ষার আসন বিন্যাস",
+      "body_en": "Roll numbers 101–145 are assigned to Lab A, and 146–190 to Lab B. Bring your admit card and lab coat.",
+      "body_bn": "রোল ১০১–১৪৫ ল্যাব এ-তে এবং ১৪৬–১৯০ ল্যাব বি-তে নির্ধারিত হয়েছে। প্রবেশপত্র ও ল্যাব কোট সঙ্গে আনুন।",
+      "published_at": "2026-12-03T11:00:00+06:00",
+      "is_read": true
+    },
+    {
+      "id": "n_012",
+      "category": "general",
+      "title_en": "Library winter hours",
+      "title_bn": "লাইব্রেরির শীতকালীন সময়সূচি",
+      "body_en": "Starting next week, the central library will remain open from 8:30 AM to 6:30 PM on all class days.",
+      "body_bn": "আগামী সপ্তাহ থেকে ক্লাস চলাকালীন সকল দিনে কেন্দ্রীয় লাইব্রেরি সকাল ৮:৩০ থেকে সন্ধ্যা ৬:৩০ পর্যন্ত খোলা থাকবে।",
+      "published_at": "2026-12-02T09:00:00+06:00",
+      "is_read": false
+    }
+  ]
+}
